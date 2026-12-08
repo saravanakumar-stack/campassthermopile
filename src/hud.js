@@ -1,0 +1,1 @@
+export function drawBar(ctx,x,y,w,value,color,max=100){ctx.fillStyle='rgba(4,10,18,.8)';ctx.fillRect(x,y,w,10);ctx.fillStyle=color;ctx.fillRect(x,y,w*Math.max(0,Math.min(1,value/max)),10);ctx.strokeStyle='#d8b66f';ctx.strokeRect(x,y,w,10);}
