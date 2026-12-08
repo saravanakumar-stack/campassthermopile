@@ -1,4 +1,4 @@
-export class Player {
+export class Player3 {
   constructor(x = 80, y = 420) {
     this.x=x; this.y=y; this.w=24; this.h=34; this.vx=0; this.vy=0;
     this.speed=190; this.jump=430; this.grounded=false; this.facing=1; this.health=100;
@@ -10,6 +10,14 @@ export class Player {
     if (right) { this.vx += this.speed * 7 * dt * friction; this.facing=1; }
     if (!left&&!right) this.vx *= friction < .5 ? .995 : Math.pow(.001, dt);
     this.vx=Math.max(-this.speed,Math.min(this.speed,this.vx));
+  }
+  jumpNow(input) {
+    if (this.grounded && (input.consume('Space') || input.consume('ArrowUp') || input.consume('KeyW'))) {
+      this.vy = -this.jump;
+      this.grounded = false;
+      return true;
+    }
+    return false;
   }
   draw(ctx, time=0) {
     ctx.save(); ctx.translate(this.x+this.w/2,this.y+this.h/2); ctx.scale(this.facing,1);
