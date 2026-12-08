@@ -1,4 +1,4 @@
-export class Game {
+export class Game3 {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
@@ -24,5 +24,9 @@ export class Game {
   render() {
     this.ctx.fillStyle = '#091827';
     this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+  }
+  constrainPlayer(player) {
+    player.x = Math.max(0, Math.min(this.canvas.width - player.w, player.x));
+    if (player.y > this.canvas.height + 50) player.y = 420;
   }
 }
