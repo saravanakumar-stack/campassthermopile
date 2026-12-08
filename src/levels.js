@@ -16,3 +16,15 @@ export function drawSeaChart(ctx, w, h, theme = 'attic') {
   ctx.fillStyle = 'rgba(199,160,96,.08)';
   ctx.beginPath(); ctx.arc(w * .82, h * .22, 95, 0, Math.PI * 2); ctx.fill();
 }
+
+export const LEVEL1 = {
+  name: "Cartographer's Attic", difficulty:'Easy', theme:'attic', spawn:{x:55,y:420},
+  platforms:[
+    {x:0,y:500,w:960,h:40},{x:150,y:420,w:180,h:18},{x:390,y:350,w:150,h:18},{x:610,y:280,w:170,h:18},{x:805,y:210,w:155,h:18}
+  ],
+  embers:[{x:230,y:390},{x:440,y:320},{x:680,y:250}],
+  thermopiles:[{x:330,y:306,harvest:35}],
+  doors:[{x:870,y:426,cost:35,exit:true}],
+  friction:[{x:120,y:390}],
+  storms:[], tutorial:true
+};
