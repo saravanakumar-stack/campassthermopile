@@ -1,4 +1,4 @@
-export class Player3 {
+export class Player {
   constructor(x = 80, y = 420) {
     this.x=x; this.y=y; this.w=24; this.h=34; this.vx=0; this.vy=0;
     this.speed=190; this.jump=430; this.grounded=false; this.facing=1; this.health=100;
