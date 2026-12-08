@@ -5,7 +5,7 @@ export class Input {
     window.addEventListener('keydown', e => {
       if (!this.keys.has(e.code)) this.pressed.add(e.code);
       this.keys.add(e.code);
-      if (['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code)) e.prevent.preventDefault?.();
+      if (['ArrowLeft','ArrowRight','ArrowUp','Space','KeyA','KeyD','KeyW','KeyE','KeyF','Escape'].includes(e.code)) e.preventDefault();
     });
     window.addEventListener('keyup', e => this.keys.delete(e.code));
   }

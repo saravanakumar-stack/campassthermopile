@@ -9,6 +9,21 @@
 <body>
   <main id="game-shell">
     <canvas id="game" width="960" height="540" aria-label="Compass Thermopile game canvas"></canvas>
+    <div id="touch-controls" aria-label="Mobile game controls">
+      <div class="touch-group touch-movement">
+        <button class="touch-key" type="button" data-touch="left" aria-label="Move left">◀</button>
+        <button class="touch-key" type="button" data-touch="right" aria-label="Move right">▶</button>
+      </div>
+      <div class="touch-group touch-actions">
+        <button class="touch-key" type="button" data-touch="friction" aria-label="Toggle friction">F</button>
+        <button class="touch-key" type="button" data-touch="interact" aria-label="Interact">E</button>
+        <button class="touch-key touch-jump" type="button" data-touch="jump" aria-label="Jump">▲</button>
+      </div>
+      <div class="touch-group touch-system">
+        <button class="touch-key" type="button" data-touch="pause" aria-label="Pause">Ⅱ</button>
+        <button class="touch-key" type="button" data-touch="restart" aria-label="Restart">↻</button>
+      </div>
+    </div>
   </main>
   <script type="module" src="src/main.js"></script>
 </body>

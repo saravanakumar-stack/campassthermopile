@@ -25,7 +25,20 @@ export class Game {
   bindEvents(){
     this.canvas.addEventListener('click',e=>this.handleClick(e));
     this.canvas.addEventListener('pointerdown',e=>this.handlePointer(e,true));
-    window.addEventListener('pointerup',()=>{Object.keys(this.touch).forEach(k=>this.touch[k]=false);});
+    window.addEventListener('pointerup',()=>{Object.keys(this.touch).forEach(k=>this.touch[k]=false);document.querySelectorAll('.touch-key.active').forEach(b=>b.classList.remove('active'));});
+    window.addEventListener('pointercancel',()=>{Object.keys(this.touch).forEach(k=>this.touch[k]=false);document.querySelectorAll('.touch-key.active').forEach(b=>b.classList.remove('active'));});
+    this.touchControls=document.querySelector('#touch-controls');
+    this.touchControls?.querySelectorAll('[data-touch]').forEach(button=>{
+      const key=button.dataset.touch;
+      const press=e=>{
+        e.preventDefault();button.setPointerCapture?.(e.pointerId);button.classList.add('active');
+        if(key==='pause'){this.state=this.state==='play'?'pause':this.state==='pause'?'play':this.state;}
+        else if(key==='restart'&&this.state==='play'){this.loadLevel(this.levelIndex);}
+        else this.touch[key]=true;
+      };
+      const release=()=>{if(key!=='pause'&&key!=='restart')this.touch[key]=false;button.classList.remove('active');};
+      button.addEventListener('pointerdown',press);button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('pointerleave',e=>{if(e.buttons===0)release();});
+    });
   }
   point(e){const r=this.canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*960/r.width,y:(e.clientY-r.top)*540/r.height};}
   handleClick(e){const p=this.point(e);for(const b of this.buttons){if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h)b.fn();}}
@@ -49,7 +62,7 @@ export class Game {
     for(const e of this.embers)if(!e.collected&&overlaps(p,e)){e.collected=true;this.emberCount++;this.storage.fromEmbers(1);this.audio.collect();this.burst(e.x,e.y,'ember');}
     for(const m of this.thermopiles){m.update(dt);if(this.input.consume('KeyE')||this.touch.interact){this.touch.interact=false;if(overlaps(p,{x:m.x-24,y:m.y-20,w:m.w+48,h:m.h+40}))this.storage.interact(m);}}
     if((this.input.consume('KeyF')||this.touch.friction)&&this.controls.length){for(const c of this.controls)if(Math.abs(p.x-c.x)<55&&Math.abs(p.y-c.y)<55){c.toggle();this.zeroFriction=c.zero;}}
-    for(const d of this.doors){d.update(dt);const near=overlaps(p,{x:d.x-25,y:d.y,w:d.w+50,h:d.h});if(near&&(this.input.consume('KeyE')||this.touch.interact)){if(!d.open&&this.storage.spend(d.cost)){d.activate(this.storage.energy+d.cost);d.open=true;this.audio.door();this.burst(d.x+d.w/2,d.y,'energy');}else if(!d.open)this.flash='Door needs '+d.cost+' energy';}if(d.open&&d.exit&&near){this.completeLevel();}}
+    for(const d of this.doors){d.update(dt);const near=overlaps(p,{x:d.x-25,y:d.y,w:d.w+50,h:d.h+25});if(near&&(this.input.consume('KeyE')||this.touch.interact)){if(!d.open&&this.storage.spend(d.cost)){d.activate(this.storage.energy+d.cost);d.open=true;this.audio.door();this.burst(d.x+d.w/2,d.y,'energy');}else if(!d.open)this.flash='Door needs '+d.cost+' energy';}if(d.open&&d.exit&&near){this.completeLevel();}}
     for(const s of this.storms){s.update(dt,this.time);if(overlaps(p,s))this.damage(18,false);}
     this.particles.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt});this.particles=this.particles.filter(q=>q.life>0);
   }
@@ -67,5 +80,5 @@ export class Game {
   renderInstructions(){this.buttons=[];this.title('FIELD MANUAL',100,42);const lines=['A / D or arrows — move','SPACE / W / arrows — jump','E — thermopile and doors','F — toggle friction near a control','Collect embers, harvest energy, and open the exit.','ESC — pause'];this.ctx.font='20px Georgia';this.ctx.fillStyle='#ead7a8';lines.forEach((v,i)=>this.ctx.fillText(v,480,170+i*38));this.button(380,430,200,44,'BACK',()=>this.state='menu');}
   renderGame(){const c=this.ctx;drawSeaChart(c,960,540,this.levels[this.levelIndex].theme);drawCompassRose(c,820,105,this.time);for(const p of this.platforms)drawPlatform(c,p);for(const e of this.embers)e.draw(c,this.time);for(const m of this.thermopiles)m.draw(c);for(const d of this.doors)d.draw(c);for(const f of this.controls)f.draw(c);for(const s of this.storms)s.draw(c,this.time);for(const q of this.particles){c.globalAlpha=q.life;c.fillStyle=q.color;c.fillRect(q.x,q.y,4,4);}c.globalAlpha=1;this.player.draw(c,this.time);this.renderHud();this.renderTouch();}
   renderHud(){const c=this.ctx;c.fillStyle='rgba(7,16,28,.88)';c.fillRect(0,0,960,62);c.fillStyle='#efd17f';c.font='16px Georgia';c.textAlign='left';c.fillText(this.levels[this.levelIndex].name,20,25);c.fillText('Embers '+this.emberCount,20,48);c.fillText('FRICTION '+(this.zeroFriction?'ZERO':'HIGH'),760,25);drawBar(c,160,38,160,this.health,'#64bda3',100);drawBar(c,340,38,160,this.storage.energy,'#2f80a0',100);c.fillStyle='#efd17f';c.fillText('ENERGY '+this.storage.energy,340,30);c.fillText('TIME '+Math.floor(this.levelTime)+'s',670,48);if(this.levels[this.levelIndex].tutorial){c.fillStyle='rgba(8,17,29,.75)';c.fillRect(300,72,360,66);c.textAlign='center';c.fillStyle='#fff0b5';c.font='14px Georgia';c.fillText('Move A/D • Jump SPACE • Collect embers',480,94);c.fillText('Near a thermopile press E • Press E at doors',480,116);}}
-  renderTouch(){if(!matchMedia('(pointer: coarse)').matches)return;this.touchButtons=[{x:18,y:430,w:72,h:72,key:'left'},{x:96,y:430,w:72,h:72,key:'right'},{x:870,y:430,w:72,h:72,key:'jump'},{x:710,y:430,w:72,h:72,key:'friction'},{x:430,y:430,w:72,h:72,key:'interact'}];for(const b of this.touchButtons){const c=this.ctx;c.fillStyle='#c99a54';c.fillRect(b.x,b.y,b.w,b.h);c.fillStyle='#08111d';c.fillRect(b.x+5,b.y+5,b.w-10,b.h-10);c.fillStyle='#efd17f';c.font='18px Georgia';c.textAlign='center';c.fillText(b.key.toUpperCase(),b.x+b.w/2,b.y+b.h/2+6);}}
+  renderTouch(){this.touchControls?.classList.toggle('play-visible',this.state==='play');}
 }

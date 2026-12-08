@@ -5,3 +5,45 @@ body { background: #08111d; display: grid; place-items: center; font-family: Geo
 canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; cursor: default; }
 canvas:hover { cursor: pointer; }
 @media (pointer: coarse) { body { touch-action: none; } #game-shell { width: 100vw; height: 100vh; aspect-ratio: auto; } canvas { object-fit: contain; } }
+
+#touch-controls {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.touch-group { position: absolute; display: flex; gap: 8px; pointer-events: none; }
+.touch-movement { left: 16px; bottom: 16px; }
+.touch-actions { right: 16px; bottom: 16px; }
+.touch-system { right: 16px; top: 68px; }
+.touch-key {
+  width: 62px;
+  height: 62px;
+  border: 2px solid #daba73;
+  border-radius: 50%;
+  background: rgba(10, 25, 38, .82);
+  color: #fff0bd;
+  font: 700 22px Georgia, serif;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 4px 12px rgba(0,0,0,.45);
+}
+.touch-key:active, .touch-key.active { background: rgba(211, 161, 79, .92); color: #08111d; transform: translateY(2px); }
+.touch-jump { width: 70px; height: 70px; }
+@media (pointer: coarse), (max-width: 900px) {
+  body { touch-action: none; }
+  #game-shell { width: 100vw; height: 100vh; max-height: 100svh; aspect-ratio: auto; }
+  canvas { width: 100%; height: 100%; object-fit: contain; }
+  #touch-controls.play-visible { display: block; }
+}
+@media (max-width: 600px) {
+  .touch-key { width: 54px; height: 54px; font-size: 20px; }
+  .touch-jump { width: 62px; height: 62px; }
+  .touch-movement { left: 8px; bottom: 8px; }
+  .touch-actions { right: 8px; bottom: 8px; }
+  .touch-system { right: 8px; top: 70px; }
+}
