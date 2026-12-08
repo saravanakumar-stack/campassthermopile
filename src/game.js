@@ -38,6 +38,7 @@ export class Game {
   update(dt){
     this.time+=dt;if(this.input.consume('Escape')){if(this.state==='play')this.state='pause';else if(this.state==='pause')this.state='play';}
     if(this.state==='play')this.updatePlay(dt);
+    if(this.input.consume('KeyR')&&(this.state==='lose'||this.state==='win'||this.state==='play'))this.loadLevel(this.levelIndex);
   }
   updatePlay(dt){
     this.levelTime+=dt;this.invulnerable=Math.max(0,this.invulnerable-dt);const p=this.player;
