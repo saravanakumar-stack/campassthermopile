@@ -19,7 +19,6 @@ export class Game {
     this.unlocked=Number(localStorage.getItem('ct-unlocked')||1);this.completed=JSON.parse(localStorage.getItem('ct-completed')||'[false,false,false]');this.sound=true;this.audio=new AudioManager();
     this.buttons=[];this.touch={left:false,right:false,jump:false,interact:false,friction:false};this.particles=[];
     this.levels=[LEVEL1,LEVEL2,LEVEL3];this.bindEvents();
-    this.audioManager = new AudioManager();
   }
   start(){requestAnimationFrame(t=>this.loop(t));}
   loop(t){const dt=Math.min((t-this.last)/1000||0,.033);this.last=t;this.acc+=dt;while(this.acc>=1/60){this.update(1/60);this.acc-=1/60;}this.render();requestAnimationFrame(x=>this.loop(x));}
